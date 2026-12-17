@@ -147,6 +147,7 @@
   .photo-sources li+li{margin-top:4px}
   .photo-sources a{color:#a9d2ff}
   .photo-sources span::before{content:" · "}
+  .photo-sources .basemap{margin-top:8px;color:var(--muted);font-size:.72rem;line-height:1.45}
   .photo-credit{display:block;margin-top:7px;font-size:.72rem;line-height:1.3;color:var(--ink)}
 </style>
 </head>
@@ -163,25 +164,26 @@
 <section class="intro photo-sources" aria-labelledby="photo-sources-title">
   <h2 id="photo-sources-title">Map and rendering sources</h2>
   <ol>
-    <li><a href="https://ftp.txdot.gov/pub/txdot/get-involved/hou/36a/092024-south-study-area-map.pdf" target="_blank" rel="noopener noreferrer">36A South study area map</a><span>TxDOT</span></li>
-    <li><a href="https://ftp.txdot.gov/pub/txdot/get-involved/hou/36a/040126-36a-north-study-area-map.pdf" target="_blank" rel="noopener noreferrer">36A North study area map, April 2026</a><span>TxDOT</span></li>
-    <li><a href="https://ftp.txdot.gov/pub/txdot/get-involved/hou/36a/081326-handout.pdf" target="_blank" rel="noopener noreferrer">36A South public meeting handout, August 2026</a><span>TxDOT</span></li>
-    <li><a href="https://ftp.txdot.gov/pub/txdot/get-involved/hou/36a/041725-purpose-and-need.pdf" target="_blank" rel="noopener noreferrer">36A South draft purpose and need, April 2025</a><span>TxDOT</span></li>
+    <li><a href="https://ftp.txdot.gov/pub/txdot/get-involved/hou/36a/092024-south-study-area-map.pdf" target="_blank" rel="noopener noreferrer">36A South study area, December 2024</a><span>TxDOT</span></li>
+    <li><a href="https://ftp.txdot.gov/pub/txdot/get-involved/hou/36a/040126-36a-north-study-area-map.pdf" target="_blank" rel="noopener noreferrer">36A North study area, April 2026</a><span>TxDOT</span></li>
+    <li><a href="https://www.arcgis.com/home/item.html?id=117b6ae40a894131b38edc4c5fff95e0" target="_blank" rel="noopener noreferrer">36A South right-of-way lines, August 2026</a><span>TxDOT, via Fort Bend County GIS</span></li>
+    <li><a href="https://ftp.txdot.gov/pub/txdot/get-involved/hou/36a/081326-handout.pdf" target="_blank" rel="noopener noreferrer">Renderings: 36A South public meeting handout, August 2026</a><span>TxDOT</span></li>
   </ol>
+  <p class="basemap">Alternatives are drawn side by side where they share a route. Basemap: City of Houston, Texas Parks &amp; Wildlife, CONANP, Esri, TomTom, Garmin, FAO, NOAA, USGS, EPA, NPS, USFWS.</p>
   <p class="fixed">Lengths, design features, and potential effects are preliminary and subject to final design.</p>
 </section>
 
 <script>
 /* ------------------------------------------------------------------
    Content. Every figure is checked against the saved TxDOT source by
-   scripts/check_cards.py. Images come from scripts/make_card_images.py.
+   scripts/check_cards.py. Images: make_card_maps.py (01, 02, 04, 06), make_card_images.py (03, 05).
 ------------------------------------------------------------------ */
 const CARDS = [
   {
     currency:"South Segment",
     figure:"\u224841", unit:"miles, FM 1994 to I-10",
-    img:"img/01-south-study-area.jpg", credit:"Map: TxDOT",
-    photoAlt:"TxDOT map of the 36A South study area, from Sealy and Katy south past Needville",
+    img:"img/01-south-map.jpg", credit:"Study area: TxDOT",
+    photoAlt:"Map of the 36A South study area, from I-10 between Sealy and Katy south past Rosenberg and Needville",
     stats:[
       "About <b>41 miles</b> of new highway, from FM 1994 south of Needville to I-10 west of Katy",
       "Would serve <b>Fort Bend</b> and southern <b>Waller</b> counties",
@@ -192,8 +194,8 @@ const CARDS = [
   {
     currency:"North Segment",
     figure:"20\u201325", unit:"miles, I-10 to US 290",
-    img:"img/02-north-study-area.jpg", credit:"Map: TxDOT",
-    photoAlt:"TxDOT map of the 36A North study area, from I-10 at Brookshire north to Hempstead and Waller",
+    img:"img/02-north-map.jpg", credit:"Study area: TxDOT",
+    photoAlt:"Map of the 36A North study area, from I-10 near Sealy and Katy north to US 290 at Hempstead and Waller",
     stats:[
       "About <b>20\u201325 miles</b>, from I-10 west of Katy to US 290 west of Waller",
       "Would primarily serve <b>Waller County</b>",
@@ -216,11 +218,11 @@ const CARDS = [
   {
     currency:"South Alternatives",
     figure:"3", unit:"reasonable alternatives",
-    img:"img/04-three-alternatives.jpg", credit:"Map: TxDOT",
-    photoAlt:"TxDOT map of Alternatives 4, 8A and 9 splitting south of Fulshear",
+    img:"img/04-alternatives-map.jpg", credit:"Alternatives: TxDOT",
+    photoAlt:"Map of Alternatives 4, 8A, and 9, which share a route south from I-10, split, and meet again southeast of Needville",
     stats:[
       "<b>Alternatives 4, 8A, and 9</b> are under consideration",
-      "On the map: <b>4</b> is green, <b>8A</b> is dark red, and <b>9</b> is pink",
+      "Each runs about <b>41 to 42 miles</b>, from FM 1994 to I-10",
       "No preferred alternative has been selected"
     ],
     source:"TxDOT, 36A South public meeting notice and handout (Aug. 2026)."
@@ -240,8 +242,8 @@ const CARDS = [
   {
     currency:"Regional Network",
     figure:"3", unit:"major highways linked",
-    img:"img/06-regional-connectivity.jpg", credit:"Map: TxDOT",
-    photoAlt:"TxDOT regional map of the 36A South study area beside Houston's highway network",
+    img:"img/06-network-map.jpg", credit:"Study areas: TxDOT",
+    photoAlt:"Map of US 290, I-10, and I-69 crossing the 36A North and South study areas west of Houston",
     stats:[
       "The two segments would link <b>I-69</b>, <b>I-10</b>, and <b>US 290</b>",
       "No major north\u2013south highway serves the <b>23-mile</b> gap between SH 99 and SH 36",
