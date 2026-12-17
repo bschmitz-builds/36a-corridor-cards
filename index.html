@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 36A Corridor, at a glance</title>
+<style>
+  :root{
+    --surface:#191919;
+    --card:#232322;
+    --ink:#ffffff;
+    --ink-2:#c3c2b7;
+    --muted:#898781;
+    --rule:#383835;
+    --accent:#fab219;
+    --radius:10px;
+    --gap:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--surface);
+    color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:22px;
+    max-width:1180px;            /* keeps cards from ballooning on wide frames */
+    margin:0 auto;
+  }
+
+  .intro{max-width:70ch;margin:0 0 22px}
+  .intro h1{font-size:1.16rem;font-weight:600;margin:0 0 6px;letter-spacing:.01em}
+  .intro p{margin:0;color:var(--ink-2);font-size:.92rem;line-height:1.5}
+  .intro .fixed{color:var(--muted);font-style:italic;margin-top:6px;font-size:.86rem}
+
+  /* six cards: two rows of three, then 2-up, then 1-up */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
+  @media (max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:560px){.grid{grid-template-columns:1fr}}
+
+  /* ---- card shell: fixed aspect so the grid height is predictable inside an iframe ---- */
+  .card{
+    position:relative;
+    /* fixed height, not aspect-ratio: a StoryMaps iframe has a fixed height and
+       the page cannot push back, so total grid height must stay predictable */
+    height:clamp(300px,26vw,375px);
+    perspective:1400px;
+    background:none;border:0;padding:0;margin:0;
+    font:inherit;color:inherit;text-align:left;
+    cursor:pointer;
+    border-radius:var(--radius);
+  }
+  @media (max-width:900px){.card{height:340px}}
+  @media (max-width:560px){.card{height:330px}}
+  .card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+  .inner{
+    position:absolute;inset:0;
+    transition:transform .55s cubic-bezier(.2,.7,.3,1);
+    transform-style:preserve-3d;
+  }
+  .card[aria-pressed="true"] .inner{transform:rotateY(180deg)}
+
+  .face{
+    position:absolute;inset:0;
+    /* backface-visibility alone does NOT cull reliably here: overflow:hidden on the
+       face flattens the 3D context and both faces paint. Visibility, swapped at the
+       mid-point of the flip, is deterministic. Backface kept as belt-and-braces. */
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+    visibility:hidden;
+    transition:visibility 0s linear .27s;
+    border-radius:var(--radius);
+    overflow:hidden;
+    border:1px solid var(--rule);
+    display:flex;flex-direction:column;
+  }
+  .front{visibility:visible}
+  .card[aria-pressed="true"] .front{visibility:hidden}
+  .card[aria-pressed="true"] .back{visibility:visible}
+
+  /* ---------------- FRONT ---------------- */
+  .front{background:var(--card)}
+  .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+  .scrim{
+    position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(10,10,10,.15) 0%,rgba(10,10,10,.55) 48%,rgba(10,10,10,.88) 100%);
+  }
+  /* Photo cards: keep the picture BRIGHT and only darken the band the type actually sits in.
+     An even scrim across the whole frame dims the photograph for no benefit — the top two
+     thirds carry no text. The type is protected by the steep bottom ramp plus a shadow, which
+     is what lets the gradient stay off the image above it.
+     Keep this in step with any new photography — check the eyebrow, not the big figure:
+     the white figure survives almost any background, the small muted type is what breaks. */
+  .front.has-photo .photo{filter:brightness(1.12) saturate(1.06) contrast(1.03)}
+  .front.has-photo .scrim{
+    background:linear-gradient(180deg,
+      rgba(10,10,10,0)   0%, rgba(10,10,10,0)   42%,
+      rgba(10,10,10,.28) 56%, rgba(10,10,10,.72) 72%,
+      rgba(10,10,10,.93) 87%, rgba(10,10,10,.97) 100%);
+  }
+  .front.has-photo .content{text-shadow:0 1px 3px rgba(0,0,0,.85)}
+  .front.has-photo .eyebrow,
+  .front.has-photo .cue{color:var(--ink-2)}
+  .front .content{position:relative;margin-top:auto;padding:18px}
+  .eyebrow{
+    display:flex;align-items:center;gap:8px;
+    color:var(--muted);font-size:.68rem;font-weight:700;
+    text-transform:uppercase;letter-spacing:.09em;margin-bottom:10px;
+  }
+  .eyebrow .bar{width:3px;height:12px;background:var(--accent);border-radius:2px;flex:none}
+  .figure{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .figure .n{font-size:2.5rem;font-weight:700;line-height:1;letter-spacing:-.02em}
+  .figure .u{font-size:.78rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+  .cue{margin-top:12px;color:var(--ink-2);font-size:.72rem;display:flex;align-items:center;gap:6px}
+  .cue svg{flex:none}
+
+  /* ---------------- BACK ---------------- */
+  .back{
+    background:var(--card);
+    transform:rotateY(180deg);
+    padding:18px;
+    justify-content:flex-start;
+  }
+  .back .stats{list-style:none;margin:12px 0 0;padding:0;flex:1 1 auto;min-height:0;overflow:auto}
+  .back .stats li{
+    padding:8px 0;border-top:1px solid var(--rule);
+    font-size:.82rem;line-height:1.4;color:var(--ink);
+  }
+  .back .stats li:first-child{border-top:0;padding-top:2px}
+  .back .stats b{font-weight:700}
+  .source{margin-top:10px;color:var(--muted);font-size:.66rem;line-height:1.4}
+
+  /* ---------------- reduced motion: crossfade, no 3D ---------------- */
+  @media (prefers-reduced-motion:reduce){
+    .inner{transform-style:flat;transition:none}
+    .card[aria-pressed="true"] .inner{transform:none}
+    .face{backface-visibility:visible;-webkit-backface-visibility:visible;
+          transition:opacity .22s linear,visibility 0s linear}
+    .back{transform:none;opacity:0;pointer-events:none}
+    .card[aria-pressed="true"] .front{opacity:0;pointer-events:none}
+    .card[aria-pressed="true"] .back{opacity:1;pointer-events:auto}
+  }
+  .photo-sources{margin-top:24px}
+  .photo-sources h2{font-size:1rem;font-weight:600;margin:0 0 8px}
+  .photo-sources ol{margin:0;padding-left:1.4rem;color:var(--ink-2);font-size:.82rem;line-height:1.5}
+  .photo-sources li+li{margin-top:4px}
+  .photo-sources a{color:#a9d2ff}
+  .photo-sources span::before{content:" · "}
+  .photo-credit{display:block;margin-top:7px;font-size:.72rem;line-height:1.3;color:var(--ink)}
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>The 36A Corridor, at a glance</h1>
+  <p>TxDOT is studying two proposed north&ndash;south highway segments west of Houston.</p>
+  <p class="fixed">Select a card for the detail behind each figure.</p>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<section class="intro photo-sources" aria-labelledby="photo-sources-title">
+  <h2 id="photo-sources-title">Map and rendering sources</h2>
+  <ol>
+    <li><a href="https://ftp.txdot.gov/pub/txdot/get-involved/hou/36a/092024-south-study-area-map.pdf" target="_blank" rel="noopener noreferrer">36A South study area map</a><span>TxDOT</span></li>
+    <li><a href="https://ftp.txdot.gov/pub/txdot/get-involved/hou/36a/040126-36a-north-study-area-map.pdf" target="_blank" rel="noopener noreferrer">36A North study area map, April 2026</a><span>TxDOT</span></li>
+    <li><a href="https://ftp.txdot.gov/pub/txdot/get-involved/hou/36a/081326-handout.pdf" target="_blank" rel="noopener noreferrer">36A South public meeting handout, August 2026</a><span>TxDOT</span></li>
+    <li><a href="https://ftp.txdot.gov/pub/txdot/get-involved/hou/36a/041725-purpose-and-need.pdf" target="_blank" rel="noopener noreferrer">36A South draft purpose and need, April 2025</a><span>TxDOT</span></li>
+  </ol>
+  <p class="fixed">Lengths, design features, and potential effects are preliminary and subject to final design.</p>
+</section>
+
+<script>
+/* ------------------------------------------------------------------
+   Content. Every figure is checked against the saved TxDOT source by
+   scripts/check_cards.py. Images come from scripts/make_card_images.py.
+------------------------------------------------------------------ */
+const CARDS = [
+  {
+    currency:"South Segment",
+    figure:"\u224841", unit:"miles, FM 1994 to I-10",
+    img:"img/01-south-study-area.jpg", credit:"Map: TxDOT",
+    photoAlt:"TxDOT map of the 36A South study area, from Sealy and Katy south past Needville",
+    stats:[
+      "About <b>41 miles</b> of new highway, from FM 1994 south of Needville to I-10 west of Katy",
+      "Would serve <b>Fort Bend</b> and southern <b>Waller</b> counties",
+      "Parts of the alignment could use existing transportation corridors"
+    ],
+    source:"TxDOT, 36A South project page (2026)."
+  },
+  {
+    currency:"North Segment",
+    figure:"20\u201325", unit:"miles, I-10 to US 290",
+    img:"img/02-north-study-area.jpg", credit:"Map: TxDOT",
+    photoAlt:"TxDOT map of the 36A North study area, from I-10 at Brookshire north to Hempstead and Waller",
+    stats:[
+      "About <b>20\u201325 miles</b>, from I-10 west of Katy to US 290 west of Waller",
+      "Would primarily serve <b>Waller County</b>",
+      "A separate TxDOT study; parts could use existing transportation corridors"
+    ],
+    source:"TxDOT, 36A North project page (2026)."
+  },
+  {
+    currency:"South Design",
+    figure:"4", unit:"proposed travel lanes",
+    img:"img/03-at-grade-rendering.jpg", credit:"Rendering: TxDOT, Alternatives 4 and 8A",
+    photoAlt:"TxDOT rendering of a four-lane highway with a wide grassy median through farmland",
+    stats:[
+      "<b>Four</b> 12-foot lanes, two in each direction, in all three alternatives",
+      "<b>Alternatives 4 and 8A:</b> 64-foot grassy median and a 10-foot shared use path",
+      "<b>Alternative 9:</b> elevated along parts of SH 36 and Spur 10, with no shared use path there"
+    ],
+    source:"TxDOT, 36A South public meeting handout (Aug. 2026)."
+  },
+  {
+    currency:"South Alternatives",
+    figure:"3", unit:"reasonable alternatives",
+    img:"img/04-three-alternatives.jpg", credit:"Map: TxDOT",
+    photoAlt:"TxDOT map of Alternatives 4, 8A and 9 splitting south of Fulshear",
+    stats:[
+      "<b>Alternatives 4, 8A, and 9</b> are under consideration",
+      "On the map: <b>4</b> is green, <b>8A</b> is dark red, and <b>9</b> is pink",
+      "No preferred alternative has been selected"
+    ],
+    source:"TxDOT, 36A South public meeting notice and handout (Aug. 2026)."
+  },
+  {
+    currency:"South Right-of-Way",
+    figure:"1,295\u20133,091", unit:"acres, by alternative",
+    img:"img/05-elevated-rendering.jpg", credit:"Rendering: TxDOT, Alternative 9",
+    photoAlt:"TxDOT rendering of an elevated highway on columns above an existing road",
+    stats:[
+      "<b>Alternative 4:</b> 3,091 acres; could displace 23 residences and 2 other structures",
+      "<b>Alternative 8A:</b> 2,659 acres; could displace 36 residences and 6 other structures",
+      "<b>Alternative 9:</b> 1,295 acres; could displace 25 residences and 8 other structures"
+    ],
+    source:"TxDOT, 36A South public meeting notice (Aug. 2026). Estimates subject to final design."
+  },
+  {
+    currency:"Regional Network",
+    figure:"3", unit:"major highways linked",
+    img:"img/06-regional-connectivity.jpg", credit:"Map: TxDOT",
+    photoAlt:"TxDOT regional map of the 36A South study area beside Houston's highway network",
+    stats:[
+      "The two segments would link <b>I-69</b>, <b>I-10</b>, and <b>US 290</b>",
+      "No major north\u2013south highway serves the <b>23-mile</b> gap between SH 99 and SH 36",
+      "SH 36, a hurricane evacuation route, is the South study area's only major north\u2013south highway"
+    ],
+    source:"TxDOT, 36A South purpose and need (Apr. 2025) and meeting handout (Aug. 2026); 36A North project page (2026)."
+  }
+];
+
+const FLIP_ICON =
+  '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>';
+
+const grid = document.getElementById("grid");
+
+CARDS.forEach(c => {
+  const btn = document.createElement("button");
+  btn.className = "card";
+  btn.type = "button";
+  btn.setAttribute("aria-pressed", "false");
+  btn.setAttribute("aria-label",
+    `${c.currency}: ${c.figure} ${c.unit}. ${c.photoAlt}. ${c.credit}. Select for detail.`);
+
+  const photo = `<img class="photo" src="${c.img}" alt="${c.photoAlt}" decoding="async"${c.focus ? ` style="object-position:${c.focus}"` : ""}>`;
+
+  btn.innerHTML = `
+    <div class="inner">
+      <div class="face front${c.img ? " has-photo" : ""}">
+        ${photo}
+        <div class="scrim"></div>
+        <div class="content">
+          <div class="eyebrow"><span class="bar"></span>${c.currency}</div>
+          <div class="figure"><span class="n">${c.figure}</span><span class="u">${c.unit}</span></div>
+          <div class="cue">${FLIP_ICON}<span>Select for detail</span></div>
+          <span class="photo-credit">${c.credit}</span>
+        </div>
+      </div>
+      <div class="face back">
+        <div class="eyebrow"><span class="bar"></span>${c.currency}</div>
+        <ul class="stats">${c.stats.map(s => `<li>${s}</li>`).join("")}</ul>
+        <p class="source">${c.source}</p>
+        <div class="cue" style="margin-top:12px">${FLIP_ICON}<span>Select to return</span></div>
+      </div>
+    </div>`;
+
+  const front = btn.querySelector(".front");
+  const back  = btn.querySelector(".back");
+  const sync = flipped => {
+    btn.setAttribute("aria-pressed", String(flipped));
+    // keep the hidden face out of the accessibility tree and the tab order
+    front.setAttribute("aria-hidden", String(flipped));
+    back.setAttribute("aria-hidden", String(!flipped));
+  };
+  sync(false);
+
+  btn.addEventListener("click", () =>
+    sync(btn.getAttribute("aria-pressed") !== "true"));
+  btn.addEventListener("keydown", e => {
+    if (e.key === "Escape" && btn.getAttribute("aria-pressed") === "true") {
+      e.preventDefault(); sync(false);
+    }
+  });
+
+  grid.appendChild(btn);
+});
+</script>
+</body>
+</html>
